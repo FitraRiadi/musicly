@@ -32,7 +32,7 @@ export function MobileNowPlaying() {
   const track = queue[index];
 
   if (!open || !track) return null;
-  const imported = track.source === "imported";
+  const imported = track.source === "imported" || track.source === "podcast";
   const pct = duration ? (progress / duration) * 100 : 0;
 
   return (

@@ -114,7 +114,7 @@ export function warmTrackStream(track: Track, immediate = false) {
 }
 
 function reportHistory(track: Track, context: string) {
-  if (!getAccessToken()) return;
+  if (!getAccessToken() || track.source === "podcast") return;
   api.addHistory(track.id, context).catch(() => undefined);
 }
 

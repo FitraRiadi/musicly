@@ -108,7 +108,7 @@ export function PlayerBar() {
   const hubMe = useSongHubStore((state) => state.me);
   const listenOnly = Boolean(hubRoom && hubMe?.role === "member");
   const track = queue[index];
-  const imported = track?.source === "imported";
+  const noPage = track?.source === "imported" || track?.source === "podcast";
 
   const VolumeIcon = muted || volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
 
@@ -119,7 +119,7 @@ export function PlayerBar() {
       {/* Desktop player */}
       <footer className="hidden h-[90px] items-center gap-4 border-t border-white/[0.07] bg-black/95 px-4 md:flex">
         <div className="flex w-[30%] min-w-0 items-center gap-3">
-          {imported ? (
+          {noPage ? (
             <div className="relative shrink-0">
               <img
                 src={track.album.cover_small || track.album.cover}
@@ -140,14 +140,14 @@ export function PlayerBar() {
             </Link>
           )}
           <div className="min-w-0 flex-1">
-            {imported ? (
+            {noPage ? (
               <span className="block truncate text-sm font-medium">{track.title}</span>
             ) : (
               <Link to={`/track/${track.id}`} className="block truncate text-sm font-medium hover:underline">
                 {track.title}
               </Link>
             )}
-            {imported ? (
+            {noPage ? (
               <span className="block min-w-0 truncate text-xs text-white/55">{track.artist.name}</span>
             ) : (
               <Link
@@ -167,7 +167,7 @@ export function PlayerBar() {
               <span className="hidden xl:inline">Listen-only</span>
             </span>
           )}
-          <LikeButton track={track} />
+          {track.source !== "podcast" && <LikeButton track={track} />}
         </div>
 
         <div className="flex flex-1 flex-col items-center gap-1.5">
@@ -272,7 +272,7 @@ export function PlayerBar() {
               <p className="truncate text-[11px] text-white/55">{track.artist.name}</p>
             </div>
           </button>
-          <LikeButton track={track} size="sm" className="shrink-0" />
+          {track.source !== "podcast" && <LikeButton track={track} size="sm" className="shrink-0" />}
           {listenOnly && (
             <span title="Listen-only in Song Hub" className="shrink-0 p-1 text-primary">
               <Lock className="h-3.5 w-3.5" />

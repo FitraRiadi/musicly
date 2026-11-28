@@ -16,6 +16,8 @@ import type {
   LikeItem,
   Lyrics,
   Playlist,
+  PodcastFeed,
+  PodcastSearch,
   PublicProfile,
   PublicUser,
   SearchResults,
@@ -105,7 +107,8 @@ interface RequestOptions {
 
 function extractMessage(data: any, status: number): string {
   if (!data) return `Request failed (${status}).`;
-  if (typeof data === "string") return data;
+  // A crashed server answers with an HTML error page; never surface that raw.
+  if (typeof data === "string") return /^\s*</.test(data) ? `Request failed (${status}).` : data;
   if (typeof data.detail === "string") return data.detail;
   if (Array.isArray(data.detail)) return data.detail.join(" ");
   const firstKey = Object.keys(data)[0];
@@ -272,6 +275,8 @@ export const api = {
   genres: () => request<{ items: Genre[] }>("/genres/", { auth: false }),
   genre: (id: string) => request<{ id: string; name: string; artists: Artist[] }>(`/genres/${id}/`, { auth: false }),
   deezerPlaylist: (id: string) => request<Playlist>(`/playlists/${id}/`, { auth: false }),
+  podcastSearch: (q: string) => request<PodcastSearch>(`/podcasts/search/${query({ q })}`, { auth: false }),
+  podcastEpisodes: (id: string) => request<PodcastFeed>(`/podcasts/${id}/episodes/`, { auth: false }),
 
   // Library
   library: () => request<LibraryPayload>("/library/"),

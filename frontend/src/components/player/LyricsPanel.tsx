@@ -55,14 +55,15 @@ export function LyricsPanel() {
     seek,
   } = usePlayerStore();
   const track = queue[index];
-  const { data, loading, error } = useLyrics(lyricsOpen ? track?.id : undefined);
+  const isPodcast = track?.source === "podcast";
+  const { data, loading, error } = useLyrics(lyricsOpen && !isPodcast ? track?.id : undefined);
   const lineRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [artistPicture, setArtistPicture] = useState("");
 
   const artistId = track?.artist?.id || "";
   useEffect(() => {
-    if (!artistId) {
+    if (!artistId || isPodcast) {
       setArtistPicture("");
       return;
     }
@@ -84,7 +85,7 @@ export function LyricsPanel() {
     return () => {
       alive = false;
     };
-  }, [artistId]);
+  }, [artistId, isPodcast]);
 
   const syncedLines = useMemo(() => parseLrc(data?.synced || ""), [data?.synced]);
   const plainLines = useMemo(
@@ -205,6 +206,11 @@ export function LyricsPanel() {
               <EmptyState title="Could not load lyrics" detail={error} />
             ) : data?.instrumental ? (
               <EmptyState title="Instrumental" detail="This track has no lyrics." />
+            ) : isPodcast ? (
+              <EmptyState
+                title="No lyrics for podcasts"
+                detail="This is an episode, so it plays as spoken audio without synced lyrics."
+              />
             ) : syncedLines.length ? (
               <div className="space-y-4 md:space-y-5">
                 {syncedLines.map((line, position) => (

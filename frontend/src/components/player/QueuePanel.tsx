@@ -136,7 +136,7 @@ export function QueuePanel() {
           if (i <= index) return null;
           const isDragging = draggedIndex === i;
           const isDropTarget = dropTarget === i && draggedIndex !== null && draggedIndex !== i;
-          const imported = track.source === "imported";
+          const imported = track.source === "imported" || track.source === "podcast";
           return (
             <div
               key={`${track.id}-${i}`}

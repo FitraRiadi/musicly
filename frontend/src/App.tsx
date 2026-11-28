@@ -11,6 +11,7 @@ import { ArtistPage } from "@/pages/ArtistPage";
 import { TrackPage } from "@/pages/TrackPage";
 import { LikedSongsPage } from "@/pages/LikedSongsPage";
 import { DownloadsPage } from "@/pages/DownloadsPage";
+import { PodcastsPage } from "@/pages/PodcastsPage";
 import { GenrePage } from "@/pages/GenrePage";
 import { ProfilePage } from "@/pages/ProfilePage";
 import { UserProfilePage } from "@/pages/UserProfilePage";
@@ -115,7 +116,7 @@ export default function App() {
             <Route path="genre/:id" element={<GenrePage />} />
             <Route path="liked" element={<LikedSongsPage />} />
             <Route path="downloads" element={<DownloadsPage />} />
-            <Route
+            <Route path="podcasts" element={<PodcastsPage />} />            <Route
               path="song-hub"
               element={
                 <RequireAuth>

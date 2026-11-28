@@ -421,3 +421,34 @@ export interface SongHubSignal {
   payload: Record<string, any>;
   created_at: string;
 }
+
+export interface Podcast {
+  id: string;
+  title: string;
+  author: string;
+  artwork: string;
+  genre: string;
+  episodes: number;
+}
+
+export interface PodcastEpisode {
+  id: string;
+  title: string;
+  description: string;
+  published: string;
+  duration: number;
+  audio: string;
+  artwork: string;
+}
+
+export interface PodcastSearch {
+  query: string;
+  items: Podcast[];
+}
+
+export interface PodcastFeed {
+  id: string;
+  feed: string;
+  artwork: string;
+  items: PodcastEpisode[];
+}

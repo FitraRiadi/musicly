@@ -7,6 +7,7 @@ import {
   Home,
   Library,
   ListMusic,
+  Mic,
   Plus,
   Radio,
   Search,
@@ -27,6 +28,7 @@ import { PlaylistCover } from "@/components/music/PlaylistCover";
 const navItems = [
   { to: "/", label: "Home", icon: Home, end: true },
   { to: "/search", label: "Search", icon: Search },
+  { to: "/podcasts", label: "Podcasts", icon: Mic },
   { to: "/song-hub", label: "Song Hub", icon: Radio },
   { to: "/library", label: "Your Library", icon: Library },
   { to: "/downloads", label: "Downloads", icon: Download },

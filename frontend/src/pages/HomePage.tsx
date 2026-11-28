@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Heart, Pause, Play, Sparkles } from "lucide-react";
+import { Heart, Mic, Pause, Play, Sparkles } from "lucide-react";
 import { api } from "@/lib/api";
 import type { HomeSection, Track } from "@/lib/types";
 import { Section } from "@/components/music/Section";
@@ -136,6 +136,16 @@ export function HomePage() {
               </button>
             </div>
           )}
+
+          <Link
+            to="/podcasts"
+            className="group flex items-center gap-3 overflow-hidden rounded-lg bg-gradient-to-r from-[#3d2a12] to-white/[0.07] pr-3 transition hover:from-[#4a3316]"
+          >
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center bg-gradient-to-br from-[#ff8a4c] to-[#ffb387] sm:h-16 sm:w-16">
+              <Mic className="h-6 w-6 text-black" />
+            </span>
+            <span className="min-w-0 flex-1 truncate text-sm font-semibold">Podcasts</span>
+          </Link>
 
           {!user && !loading && quickTracks.length === 0 && (
             <div className="col-span-full flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm text-white/60">

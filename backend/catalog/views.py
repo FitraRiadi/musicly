@@ -8,6 +8,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from pathlib import Path
 
+import requests
+
 from django.core.files.storage import default_storage
 from django.core.cache import cache
 from django.db import transaction
@@ -27,7 +29,7 @@ from rest_framework.views import APIView
 from accounts.models import Friendship, User
 from accounts.serializers import UserSerializer, serialize_public_user
 
-from . import deezer, lyrics, streaming
+from . import deezer, lyrics, podcasts, streaming
 from .curation import SPOTLIGHT_ARTISTS, SPOTLIGHT_SUBTITLE, SPOTLIGHT_TITLE
 from .models import (
     FollowedArtist,
@@ -855,8 +857,12 @@ class TrackLyricsView(APIView):
     throttle_scope = "lyrics"
 
     def get(self, request, track_id):
+        # Track ids are numeric; anything else (podcast episodes, imported
+        # files) has no row here and must not reach the integer lookup.
+        if not str(track_id).isdigit():
+            return Response({"detail": "No lyrics for this track."}, status=status.HTTP_404_NOT_FOUND)
         track = Track.objects.filter(deezer_id=track_id).first()
-        if track is None and str(track_id).isdigit():
+        if track is None:
             track = Track.objects.filter(pk=track_id).first()
         if track is None:
             try:
@@ -865,6 +871,33 @@ class TrackLyricsView(APIView):
                 return catalog_error(exc)
         track = lyrics.ensure_lyrics(track)
         return ok(lyrics.serialize_lyrics(track))
+
+
+class PodcastSearchView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        try:
+            return ok(podcasts.search_podcasts(request.GET.get("q", "")))
+        except requests.RequestException:
+            return Response(
+                {"detail": "Podcast search is unavailable right now."},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+
+
+class PodcastEpisodesView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request, podcast_id):
+        try:
+            return ok(podcasts.podcast_episodes(podcast_id))
+        except (requests.RequestException, ValueError) as exc:
+            logger.info("Podcast feed failed for %s: %s", podcast_id, exc)
+            return Response(
+                {"detail": "Could not read this podcast's feed."},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
 
 
 class AlbumDetailView(APIView):
