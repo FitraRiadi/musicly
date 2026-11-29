@@ -21,7 +21,7 @@ from difflib import SequenceMatcher
 import requests
 from django.conf import settings
 from django.core.cache import cache
-from django.http import StreamingHttpResponse
+from django.http import HttpResponseRedirect, StreamingHttpResponse
 
 logger = logging.getLogger(__name__)
 
@@ -359,6 +359,10 @@ def stream_response(track, request, *, ignore_range: bool = False, force: bool =
 
     try:
         video_id = resolve_video_id(track, force=force)
+        # Serverless functions stop after ~60s, so let the browser pull the
+        # audio from googlevideo instead of proxying the whole track.
+        if getattr(settings, "STREAM_REDIRECT", False) and not ignore_range:
+            return HttpResponseRedirect(f"{_base()}/api/stream/{video_id}?redirect=1")
         upstream = _open_upstream(video_id, range_header)
         if upstream.status_code in (401, 403, 404):
             upstream.close()
